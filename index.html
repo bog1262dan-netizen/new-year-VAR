@@ -168,7 +168,7 @@
         letterScriptEl.textContent = customWish;
       }
 
-      var unit = customMsg || ("для " + toName + "\u2022");
+      var unit = customMsg || "для тебя\u2022";
       var stream = "";
       for (var s = 0; s < 160; s++) stream += unit;
       var streamLen = Math.max(1, stream.length);
