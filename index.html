@@ -97,44 +97,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 22px;
+      gap: 28px;
     }
-    .stickers-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 26px;
-      flex-wrap: wrap;
-    }
-    .sticker-slot {
-      width: clamp(122px, 28vw, 168px);
-      height: clamp(122px, 28vw, 168px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      filter: drop-shadow(0 0 18px rgba(255, 196, 115, 0.24));
-      animation: floatSticker 4.2s ease-in-out infinite;
-    }
-    .sticker-slot:nth-child(2) {
-      animation-delay: -1.8s;
-    }
-    .sticker-slot canvas,
-    .sticker-slot img {
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-    }
-    @keyframes floatSticker {
-      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
-      50% { transform: translateY(-7px) rotate(1.5deg); }
-    }
-
     .letter-card {
       width: 100%;
-      padding: 28px 30px;
+      padding: 34px 32px;
       border-radius: 26px;
       border: 1px solid rgba(255, 224, 172, 0.22);
       background:
@@ -143,8 +110,8 @@
     }
     .letter-script {
       font-family: "Bad Script", "Caveat", cursive;
-      font-size: clamp(27px, 5.4vw, 40px);
-      line-height: 1.55;
+      font-size: clamp(28px, 5.5vw, 42px);
+      line-height: 1.6;
       color: #fff2dc;
       text-shadow: 0 0 18px rgba(255, 195, 105, 0.30);
       white-space: pre-wrap;
@@ -169,10 +136,6 @@
   <!-- Шаг 2 -->
   <div id="letter" class="screen">
     <div class="letter-wrap">
-      <div class="stickers-row">
-        <div class="sticker-slot" id="stickerSlot1"></div>
-        <div class="sticker-slot" id="stickerSlot2"></div>
-      </div>
       <div class="letter-card">
         <div class="letter-script" id="letterScript">Варя, ты оч весёлая и ваабще прикольная капец, всего хорошего в новом году    пакость❤️</div>
       </div>
@@ -204,89 +167,6 @@
       if (letterScriptEl && customWish) {
         letterScriptEl.textContent = customWish;
       }
-
-      // Встрой сюда свои data:image/png;base64,... при необходимости;
-      // пока стоят мягкие прозрачные SVG-заглушки в том же стиле, чтобы ничего не ломалось.
-      var STICKER_1 = "data:image/svg+xml;utf8," + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">' +
-          '<circle cx="90" cy="96" r="56" fill="#7c756f"/>' +
-          '<polygon points="48,74 36,34 78,56" fill="#7c756f"/>' +
-          '<polygon points="132,74 144,34 102,56" fill="#7c756f"/>' +
-          '<path d="M40,66 Q90,12 142,64 L132,78 Q90,46 48,78 Z" fill="#d92638"/>' +
-          '<rect x="44" y="64" width="92" height="16" rx="8" fill="#f6f3ee"/>' +
-          '<circle cx="138" cy="74" r="13" fill="#f6f3ee"/>' +
-          '<ellipse cx="72" cy="96" rx="9" ry="12" fill="#181312"/><ellipse cx="108" cy="96" rx="9" ry="12" fill="#181312"/>' +
-          '<ellipse cx="90" cy="111" rx="9" ry="6" fill="#e45757"/>' +
-          '<path d="M68,124 Q90,140 112,124" fill="none" stroke="#fff3dc" stroke-width="4" stroke-linecap="round"/>' +
-        '</svg>'
-      );
-
-      var STICKER_2 = "data:image/svg+xml;utf8," + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">' +
-          '<path d="M90,156 C24,114 14,56 54,34 C74,23 86,38 90,50 C94,38 106,23 126,34 C166,56 156,114 90,156 Z" fill="none" stroke="#e32636" stroke-width="11" stroke-linejoin="round"/>' +
-          '<circle cx="90" cy="100" r="40" fill="#e68a3e"/>' +
-          '<polygon points="56,74 46,42 78,60" fill="#e68a3e"/>' +
-          '<polygon points="124,74 134,42 102,60" fill="#e68a3e"/>' +
-          '<ellipse cx="76" cy="96" rx="7" ry="10" fill="#181312"/><ellipse cx="104" cy="96" rx="7" ry="10" fill="#181312"/>' +
-          '<ellipse cx="90" cy="109" rx="7" ry="5" fill="#e45757"/>' +
-        '</svg>'
-      );
-
-      function mountSticker(slotEl, src) {
-        if (!slotEl) return;
-        var img = new Image();
-        img.onload = function () {
-          slotEl.innerHTML = "";
-          var out = document.createElement("canvas");
-          out.width = img.naturalWidth || img.width || 180;
-          out.height = img.naturalHeight || img.height || 180;
-          var octx = out.getContext("2d");
-          octx.drawImage(img, 0, 0, out.width, out.height);
-
-          // Если это растровый PNG/JPG с тёмным фоном — убираем фон по краям flood-fill'ом
-          if (src.indexOf("data:image/svg+xml") !== 0) {
-            try {
-              var dataObj = octx.getImageData(0, 0, out.width, out.height);
-              var d = dataObj.data;
-              var bgR = d[0], bgG = d[1], bgB = d[2];
-              var total = out.width * out.height;
-              var visited = new Uint8Array(total);
-              var queue = new Int32Array(total);
-              var head = 0, tail = 0;
-
-              function pushIfBg(x, y) {
-                if (x < 0 || y < 0 || x >= out.width || y >= out.height) return;
-                var p = y * out.width + x;
-                if (visited[p]) return;
-                var idx = p * 4;
-                var dr = d[idx] - bgR, dg = d[idx + 1] - bgG, db = d[idx + 2] - bgB;
-                if (Math.sqrt(dr * dr + dg * dg + db * db) < 42) {
-                  visited[p] = 1;
-                  queue[tail++] = p;
-                }
-              }
-
-              for (var x = 0; x < out.width; x++) { pushIfBg(x, 0); pushIfBg(x, out.height - 1); }
-              for (var y = 0; y < out.height; y++) { pushIfBg(0, y); pushIfBg(out.width - 1, y); }
-              while (head < tail) {
-                var p = queue[head++];
-                var px = p % out.width;
-                var py = (p - px) / out.width;
-                pushIfBg(px + 1, py); pushIfBg(px - 1, py); pushIfBg(px, py + 1); pushIfBg(px, py - 1);
-              }
-              for (var i = 0; i < total; i++) {
-                if (visited[i]) d[i * 4 + 3] = 0;
-              }
-              octx.putImageData(dataObj, 0, 0);
-            } catch (e) {}
-          }
-          slotEl.appendChild(out);
-        };
-        img.src = src;
-      }
-
-      mountSticker(document.getElementById("stickerSlot1"), STICKER_1);
-      mountSticker(document.getElementById("stickerSlot2"), STICKER_2);
 
       var unit = customMsg || ("для " + toName + "\u2022");
       var stream = "";
