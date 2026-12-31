@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>ny2027</title>
+  <title>ny2027 — для Вари</title>
   <meta name="theme-color" content="#000000" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -125,7 +125,7 @@
   <!-- Шаг 1 -->
   <div id="gate" class="screen is-active">
     <div id="introText">
-      <span class="intro-lead" id="introLead">У меня для тебя кое-что есть</span>
+      <span class="intro-lead" id="introLead">У меня для тебя кое-что есть, Варя</span>
       <span class="intro-ny">С Новым годом</span>
     </div>
     <button id="openBtn" class="round-btn" type="button" aria-label="открыть">
@@ -137,7 +137,7 @@
   <div id="letter" class="screen">
     <div class="letter-wrap">
       <div class="letter-card">
-        <div class="letter-script" id="letterScript">С Новым годом! Пусть впереди будет поменьше багов, побольше нормального сна, крутых идей и моментов, ради которых всё это затевалось ❤️</div>
+        <div class="letter-script" id="letterScript">Варя, ты оч весёлая и ваабще прикольная капец, всего хорошего в новом году    пакость❤️</div>
       </div>
       <button id="toTreeBtn" class="round-btn" type="button" aria-label="ёлка">
         <span class="btn-icon" aria-hidden="true">🎄</span>
@@ -147,18 +147,19 @@
 
   <script>
     (function () {
-      var toName = "";
+      var toName = "Варя";
       var customMsg = "";
       var customWish = "";
       try {
         var params = new URLSearchParams(location.search || "");
-        toName = (params.get("to") || "").replace(/^\s+|\s+$/g, "");
+        var qTo = (params.get("to") || "").replace(/^\s+|\s+$/g, "");
+        if (qTo) toName = qTo;
         customMsg = (params.get("msg") || "").replace(/^\s+|\s+$/g, "");
         customWish = (params.get("wish") || "").replace(/^\s+|\s+$/g, "");
       } catch (e) {}
 
       var introLeadEl = document.getElementById("introLead");
-      if (introLeadEl && toName) {
+      if (introLeadEl) {
         introLeadEl.textContent = "У меня для тебя кое-что есть, " + toName;
       }
 
@@ -167,7 +168,7 @@
         letterScriptEl.textContent = customWish;
       }
 
-      var unit = customMsg || (toName ? ("для " + toName + "\u2022") : "для тебя\u2022");
+      var unit = customMsg || ("для " + toName + "\u2022");
       var stream = "";
       for (var s = 0; s < 160; s++) stream += unit;
       var streamLen = Math.max(1, stream.length);
