@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>ny2027 — для Вари</title>
+  <meta name="theme-color" content="#000000" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      color: #f3e4f2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow: hidden;
+    }
+    #c {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+    }
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 42%, rgba(255, 195, 110, 0.10), #000000 70%);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(14px) scale(0.985);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.65s ease;
+    }
+    .screen.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+    #introText {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      max-width: 520px;
+    }
+    .intro-lead {
+      font-size: clamp(14px, 3.2vw, 16px);
+      line-height: 1.65;
+      letter-spacing: 0.04em;
+      color: #e9d5e8;
+    }
+    .intro-ny {
+      font-family: "Bad Script", "Caveat", "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive;
+      font-size: clamp(38px, 8.2vw, 56px);
+      line-height: 1.35;
+      letter-spacing: 0.02em;
+      color: #fff3dc;
+      text-shadow: 0 0 22px rgba(255, 195, 105, 0.38);
+    }
+    .round-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 68px;
+      height: 68px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 26px rgba(255, 255, 255, 0.14);
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .round-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+      box-shadow: 0 0 34px rgba(255, 210, 140, 0.28);
+    }
+    .round-btn:active { transform: scale(0.92); }
+    .btn-icon { font-size: 30px; line-height: 1; }
+
+    .letter-wrap {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+    .stickers-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      flex-wrap: wrap;
+    }
+    .sticker-slot {
+      width: clamp(122px, 28vw, 168px);
+      height: clamp(122px, 28vw, 168px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 18px rgba(255, 196, 115, 0.24));
+      animation: floatSticker 4.2s ease-in-out infinite;
+    }
+    .sticker-slot:nth-child(2) {
+      animation-delay: -1.8s;
+    }
+    .sticker-slot canvas,
+    .sticker-slot img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    @keyframes floatSticker {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+
+    .letter-card {
+      width: 100%;
+      padding: 28px 30px;
+      border-radius: 26px;
+      border: 1px solid rgba(255, 224, 172, 0.22);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 204, 122, 0.14), rgba(16, 12, 20, 0.78) 72%);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72), inset 0 0 28px rgba(255, 195, 110, 0.06);
+    }
+    .letter-script {
+      font-family: "Bad Script", "Caveat", cursive;
+      font-size: clamp(27px, 5.4vw, 40px);
+      line-height: 1.55;
+      color: #fff2dc;
+      text-shadow: 0 0 18px rgba(255, 195, 105, 0.30);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <!-- Шаг 1 -->
+  <div id="gate" class="screen is-active">
+    <div id="introText">
+      <span class="intro-lead" id="introLead">У меня для тебя кое-что есть, Варя</span>
+      <span class="intro-ny">С Новым годом</span>
+    </div>
+    <button id="openBtn" class="round-btn" type="button" aria-label="открыть">
+      <span class="btn-icon" aria-hidden="true">🤍</span>
+    </button>
+  </div>
+
+  <!-- Шаг 2 -->
+  <div id="letter" class="screen">
+    <div class="letter-wrap">
+      <div class="stickers-row">
+        <div class="sticker-slot" id="stickerSlot1"></div>
+        <div class="sticker-slot" id="stickerSlot2"></div>
+      </div>
+      <div class="letter-card">
+        <div class="letter-script" id="letterScript">Варя, ты оч весёлая и ваабще прикольная капец, всего хорошего в новом году    пакость❤️</div>
+      </div>
+      <button id="toTreeBtn" class="round-btn" type="button" aria-label="ёлка">
+        <span class="btn-icon" aria-hidden="true">🎄</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var toName = "Варя";
+      var customMsg = "";
+      var customWish = "";
+      try {
+        var params = new URLSearchParams(location.search || "");
+        var qTo = (params.get("to") || "").replace(/^\s+|\s+$/g, "");
+        if (qTo) toName = qTo;
+        customMsg = (params.get("msg") || "").replace(/^\s+|\s+$/g, "");
+        customWish = (params.get("wish") || "").replace(/^\s+|\s+$/g, "");
+      } catch (e) {}
+
+      var introLeadEl = document.getElementById("introLead");
+      if (introLeadEl) {
+        introLeadEl.textContent = "У меня для тебя кое-что есть, " + toName;
+      }
+
+      var letterScriptEl = document.getElementById("letterScript");
+      if (letterScriptEl && customWish) {
+        letterScriptEl.textContent = customWish;
+      }
+
+      // Встрой сюда свои data:image/png;base64,... при необходимости;
+      // пока стоят мягкие прозрачные SVG-заглушки в том же стиле, чтобы ничего не ломалось.
+      var STICKER_1 = "data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">' +
+          '<circle cx="90" cy="96" r="56" fill="#7c756f"/>' +
+          '<polygon points="48,74 36,34 78,56" fill="#7c756f"/>' +
+          '<polygon points="132,74 144,34 102,56" fill="#7c756f"/>' +
+          '<path d="M40,66 Q90,12 142,64 L132,78 Q90,46 48,78 Z" fill="#d92638"/>' +
+          '<rect x="44" y="64" width="92" height="16" rx="8" fill="#f6f3ee"/>' +
+          '<circle cx="138" cy="74" r="13" fill="#f6f3ee"/>' +
+          '<ellipse cx="72" cy="96" rx="9" ry="12" fill="#181312"/><ellipse cx="108" cy="96" rx="9" ry="12" fill="#181312"/>' +
+          '<ellipse cx="90" cy="111" rx="9" ry="6" fill="#e45757"/>' +
+          '<path d="M68,124 Q90,140 112,124" fill="none" stroke="#fff3dc" stroke-width="4" stroke-linecap="round"/>' +
+        '</svg>'
+      );
+
+      var STICKER_2 = "data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">' +
+          '<path d="M90,156 C24,114 14,56 54,34 C74,23 86,38 90,50 C94,38 106,23 126,34 C166,56 156,114 90,156 Z" fill="none" stroke="#e32636" stroke-width="11" stroke-linejoin="round"/>' +
+          '<circle cx="90" cy="100" r="40" fill="#e68a3e"/>' +
+          '<polygon points="56,74 46,42 78,60" fill="#e68a3e"/>' +
+          '<polygon points="124,74 134,42 102,60" fill="#e68a3e"/>' +
+          '<ellipse cx="76" cy="96" rx="7" ry="10" fill="#181312"/><ellipse cx="104" cy="96" rx="7" ry="10" fill="#181312"/>' +
+          '<ellipse cx="90" cy="109" rx="7" ry="5" fill="#e45757"/>' +
+        '</svg>'
+      );
+
+      function mountSticker(slotEl, src) {
+        if (!slotEl) return;
+        var img = new Image();
+        img.onload = function () {
+          slotEl.innerHTML = "";
+          var out = document.createElement("canvas");
+          out.width = img.naturalWidth || img.width || 180;
+          out.height = img.naturalHeight || img.height || 180;
+          var octx = out.getContext("2d");
+          octx.drawImage(img, 0, 0, out.width, out.height);
+
+          // Если это растровый PNG/JPG с тёмным фоном — убираем фон по краям flood-fill'ом
+          if (src.indexOf("data:image/svg+xml") !== 0) {
+            try {
+              var dataObj = octx.getImageData(0, 0, out.width, out.height);
+              var d = dataObj.data;
+              var bgR = d[0], bgG = d[1], bgB = d[2];
+              var total = out.width * out.height;
+              var visited = new Uint8Array(total);
+              var queue = new Int32Array(total);
+              var head = 0, tail = 0;
+
+              function pushIfBg(x, y) {
+                if (x < 0 || y < 0 || x >= out.width || y >= out.height) return;
+                var p = y * out.width + x;
+                if (visited[p]) return;
+                var idx = p * 4;
+                var dr = d[idx] - bgR, dg = d[idx + 1] - bgG, db = d[idx + 2] - bgB;
+                if (Math.sqrt(dr * dr + dg * dg + db * db) < 42) {
+                  visited[p] = 1;
+                  queue[tail++] = p;
+                }
+              }
+
+              for (var x = 0; x < out.width; x++) { pushIfBg(x, 0); pushIfBg(x, out.height - 1); }
+              for (var y = 0; y < out.height; y++) { pushIfBg(0, y); pushIfBg(out.width - 1, y); }
+              while (head < tail) {
+                var p = queue[head++];
+                var px = p % out.width;
+                var py = (p - px) / out.width;
+                pushIfBg(px + 1, py); pushIfBg(px - 1, py); pushIfBg(px, py + 1); pushIfBg(px, py - 1);
+              }
+              for (var i = 0; i < total; i++) {
+                if (visited[i]) d[i * 4 + 3] = 0;
+              }
+              octx.putImageData(dataObj, 0, 0);
+            } catch (e) {}
+          }
+          slotEl.appendChild(out);
+        };
+        img.src = src;
+      }
+
+      mountSticker(document.getElementById("stickerSlot1"), STICKER_1);
+      mountSticker(document.getElementById("stickerSlot2"), STICKER_2);
+
+      var unit = customMsg || ("для " + toName + "\u2022");
+      var stream = "";
+      for (var s = 0; s < 160; s++) stream += unit;
+      var streamLen = Math.max(1, stream.length);
+
+      var canvas = document.getElementById("c");
+      var ctx = canvas.getContext("2d");
+
+      var bw = 160, bh = 160;
+      var volCanvas = document.createElement("canvas");
+      volCanvas.width = bw;
+      volCanvas.height = bh;
+      var vctx = volCanvas.getContext("2d");
+
+      var trunkCanvas = document.createElement("canvas");
+      trunkCanvas.width = bw;
+      trunkCanvas.height = bh;
+      var tctx = trunkCanvas.getContext("2d");
+
+      var lightCanvas = document.createElement("canvas");
+      lightCanvas.width = bw;
+      lightCanvas.height = bh;
+      var lctx = lightCanvas.getContext("2d");
+
+      var glowCanvas = document.createElement("canvas");
+      var gctx = glowCanvas.getContext("2d");
+
+      var w = 1280, h = 720, dpr = 1;
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = Math.max(200, window.innerWidth || 1280);
+        h = Math.max(200, window.innerHeight || 720);
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        glowCanvas.width = Math.floor(w * dpr);
+        glowCanvas.height = Math.floor(h * dpr);
+        gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function mix(a, b, k) { return a + (b - a) * k; }
+      function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+      function easeOutCubic(x) {
+        var c = clamp01(x);
+        return 1 - Math.pow(1 - c, 3);
+      }
+
+      var stage = 0; // 0: gate, 1: letter, 2: tree
+      var startTime = 0;
+      var gate = document.getElementById("gate");
+      var letter = document.getElementById("letter");
+      var openBtn = document.getElementById("openBtn");
+      var toTreeBtn = document.getElementById("toTreeBtn");
+
+      function goToLetter() {
+        stage = 1;
+        if (gate) gate.className = "screen";
+        if (letter) letter.className = "screen is-active";
+      }
+
+      function goToTree() {
+        stage = 2;
+        startTime = performance.now();
+        if (letter) letter.className = "screen";
+      }
+
+      if (openBtn) openBtn.addEventListener("click", goToLetter);
+      if (toTreeBtn) toTreeBtn.addEventListener("click", goToTree);
+
+      var PALETTE = [50, 38, 22, 16, 8, 354, 62, 332];
+
+      function traceTier(targetCtx, cx, topY, halfW, height, droop) {
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx, topY);
+        targetCtx.bezierCurveTo(
+          cx + halfW * 0.45, topY + height * 0.28,
+          cx + halfW * 0.88, topY + height * 0.68,
+          cx + halfW, topY + height + droop
+        );
+        targetCtx.quadraticCurveTo(cx + halfW * 0.42, topY + height + droop * 0.35, cx, topY + height);
+        targetCtx.quadraticCurveTo(cx - halfW * 0.42, topY + height + droop * 0.35, cx - halfW, topY + height + droop);
+        targetCtx.bezierCurveTo(
+          cx - halfW * 0.88, topY + height * 0.68,
+          cx - halfW * 0.45, topY + height * 0.28,
+          cx, topY
+        );
+        targetCtx.closePath();
+      }
+
+      var ornaments = [
+        { x: 0.44, y: 0.31, r: 5.0, c: 0 },
+        { x: 0.56, y: 0.34, r: 4.8, c: 2 },
+        { x: 0.36, y: 0.48, r: 5.6, c: 4 },
+        { x: 0.52, y: 0.46, r: 5.2, c: 1 },
+        { x: 0.65, y: 0.51, r: 5.4, c: 6 },
+        { x: 0.28, y: 0.66, r: 6.0, c: 5 },
+        { x: 0.44, y: 0.64, r: 5.4, c: 0 },
+        { x: 0.58, y: 0.67, r: 5.8, c: 3 },
+        { x: 0.72, y: 0.65, r: 5.8, c: 2 },
+        { x: 0.22, y: 0.80, r: 6.2, c: 0 },
+        { x: 0.39, y: 0.79, r: 5.8, c: 4 },
+        { x: 0.56, y: 0.81, r: 6.0, c: 7 },
+        { x: 0.76, y: 0.80, r: 6.2, c: 1 }
+      ];
+
+      function renderTree(bloom, tSec) {
+        vctx.globalCompositeOperation = "source-over";
+        vctx.fillStyle = "#000000";
+        vctx.fillRect(0, 0, bw, bh);
+
+        tctx.globalCompositeOperation = "source-over";
+        tctx.fillStyle = "#000000";
+        tctx.fillRect(0, 0, bw, bh);
+
+        lctx.globalCompositeOperation = "source-over";
+        lctx.fillStyle = "#000000";
+        lctx.fillRect(0, 0, bw, bh);
+
+        var cx = bw * 0.5;
+        var openPhase = mix(0.24, 1.0, bloom);
+        var sway = Math.sin(tSec * 0.45) * 1.1;
+
+        var tw = bw * 0.10;
+        var tTop = bh * 0.81;
+        var tH = bh * 0.15;
+        var tg = tctx.createLinearGradient(cx - tw * 0.5, tTop, cx + tw * 0.5, tTop + tH);
+        tg.addColorStop(0.0, "rgba(255,255,255,0.50)");
+        tg.addColorStop(0.5, "rgba(255,255,255,0.92)");
+        tg.addColorStop(1.0, "rgba(255,255,255,0.34)");
+        tctx.fillStyle = tg;
+        tctx.fillRect(cx - tw * 0.5, tTop, tw, tH);
+
+        var tiers = [
+          { top: 0.65, w: 0.45, h: 0.23, droop: 0.048, shade: 0.62, delay: 0.00 },
+          { top: 0.50, w: 0.37, h: 0.21, droop: 0.042, shade: 0.74, delay: 0.10 },
+          { top: 0.36, w: 0.29, h: 0.19, droop: 0.036, shade: 0.85, delay: 0.20 },
+          { top: 0.23, w: 0.20, h: 0.17, droop: 0.028, shade: 0.94, delay: 0.30 },
+          { top: 0.11, w: 0.11, h: 0.15, droop: 0.018, shade: 1.00, delay: 0.40 }
+        ];
+
+        for (var i = 0; i < tiers.length; i++) {
+          var tr = tiers[i];
+          var localB = easeOutCubic((bloom - tr.delay) / (1 - tr.delay * 0.65));
+          var k = mix(0.20, 1.0, localB);
+          var topY = bh * mix(0.46, tr.top, openPhase);
+          var halfW = bw * tr.w * k;
+          var hTier = bh * tr.h * k;
+          var droop = bh * tr.droop * k;
+
+          vctx.globalCompositeOperation = "source-over";
+          traceTier(vctx, cx + sway * 1.1, topY + 4.4, halfW * 1.03, hTier * 1.03, droop * 1.15);
+          vctx.fillStyle = "rgba(0,0,0,0.78)";
+          vctx.fill();
+
+          traceTier(vctx, cx + sway * 0.7, topY, halfW, hTier, droop);
+          var grad = vctx.createLinearGradient(cx, topY, cx, topY + hTier + droop);
+          grad.addColorStop(0.00, "rgba(255,255,255," + (tr.shade * 1.00) + ")");
+          grad.addColorStop(0.56, "rgba(255,255,255," + (tr.shade * 0.66) + ")");
+          grad.addColorStop(1.00, "rgba(255,255,255," + (tr.shade * 0.24) + ")");
+          vctx.fillStyle = grad;
+          vctx.fill();
+
+          vctx.strokeStyle = "rgba(0,0,0,0.86)";
+          vctx.lineWidth = 1.6;
+          vctx.stroke();
+        }
+
+        lctx.globalCompositeOperation = "lighter";
+        var strands = 6;
+        for (var st = 0; st < strands; st++) {
+          var sy = bh * mix(0.22, 0.80, st / (strands - 1));
+          var sw = bw * mix(0.12, 0.42, st / (strands - 1)) * openPhase;
+          var bulbs = 7 + st * 2;
+          for (var b = 0; b < bulbs; b++) {
+            var bt = bulbs === 1 ? 0 : (b / (bulbs - 1)) * 2 - 1;
+            var bx = cx + bt * sw;
+            var by = sy + Math.sin((bt * 0.5 + 0.5) * Math.PI) * 7.2;
+            var pulse = 0.68 + 0.32 * Math.sin(tSec * 3.4 + st * 1.3 + b * 0.78);
+            var hue = PALETTE[(st * 2 + b) % PALETTE.length];
+            var rad = 5.2 * pulse;
+            var bg = lctx.createRadialGradient(bx, by, 0.3, bx, by, rad);
+            bg.addColorStop(0, "hsla(" + hue + ", 100%, 88%, " + pulse.toFixed(2) + ")");
+            bg.addColorStop(1, "rgba(0,0,0,0)");
+            lctx.fillStyle = bg;
+            lctx.beginPath();
+            lctx.arc(bx, by, rad, 0, Math.PI * 2);
+            lctx.fill();
+          }
+        }
+
+        for (var o = 0; o < ornaments.length; o++) {
+          var ob = ornaments[o];
+          if (bloom < 0.22 + (o / ornaments.length) * 0.48) continue;
+          var ox = cx + (ob.x - 0.5) * bw * mix(0.25, 1.0, bloom);
+          var oy = ob.y * bh;
+          var orad = ob.r * mix(0.68, 1.0, bloom);
+          var blink = 0.82 + 0.18 * Math.sin(tSec * 2.3 + o * 0.75);
+          var oHue = PALETTE[ob.c % PALETTE.length];
+          var og = lctx.createRadialGradient(ox - orad * 0.25, oy - orad * 0.25, orad * 0.1, ox, oy, orad * 1.35);
+          og.addColorStop(0, "hsla(" + oHue + ", 100%, 92%, " + blink.toFixed(2) + ")");
+          og.addColorStop(0.55, "hsla(" + oHue + ", 98%, 64%, " + (0.88 * blink).toFixed(2) + ")");
+          og.addColorStop(1, "rgba(0,0,0,0)");
+          lctx.fillStyle = og;
+          lctx.beginPath();
+          lctx.arc(ox, oy, orad * 1.35, 0, Math.PI * 2);
+          lctx.fill();
+        }
+
+        var starY = bh * 0.12;
+        var starPulse = 0.86 + 0.14 * Math.sin(tSec * 2.7);
+        lctx.save();
+        lctx.translate(cx + sway * 0.4, starY);
+        lctx.fillStyle = "hsla(50, 100%, 90%, " + starPulse.toFixed(2) + ")";
+        lctx.beginPath();
+        for (var sp = 0; sp < 10; sp++) {
+          var radS = sp % 2 === 0 ? 8.8 * starPulse : 3.5 * starPulse;
+          var angS = -Math.PI * 0.5 + (sp * Math.PI) / 5;
+          var sx = Math.cos(angS) * radS;
+          var syS = Math.sin(angS) * radS;
+          if (sp === 0) lctx.moveTo(sx, syS);
+          else lctx.lineTo(sx, syS);
+        }
+        lctx.closePath();
+        lctx.fill();
+        lctx.restore();
+
+        return {
+          vol: vctx.getImageData(0, 0, bw, bh).data,
+          trunk: tctx.getImageData(0, 0, bw, bh).data,
+          lights: lctx.getImageData(0, 0, bw, bh).data
+        };
+      }
+
+      function pickWarmHue(r, g, b) {
+        var maxC = Math.max(r, Math.max(g, b));
+        var minC = Math.min(r, Math.min(g, b));
+        if (maxC - minC < 0.06) return 50;
+        var hDeg = 0;
+        if (maxC === r) hDeg = ((g - b) / (maxC - minC)) * 60;
+        else if (maxC === g) hDeg = (2 + (b - r) / (maxC - minC)) * 60;
+        else hDeg = (4 + (r - g) / (maxC - minC)) * 60;
+        if (hDeg < 0) hDeg += 360;
+
+        var best = PALETTE[0];
+        var bestDiff = 999;
+        for (var i = 0; i < PALETTE.length; i++) {
+          var d = Math.abs(PALETTE[i] - hDeg);
+          if (d > 180) d = 360 - d;
+          if (d < bestDiff) {
+            bestDiff = d;
+            best = PALETTE[i];
+          }
+        }
+        return best;
+      }
+
+      function frame(now) {
+        if (stage !== 2) {
+          requestAnimationFrame(frame);
+          return;
+        }
+
+        var tSec = (now - startTime) * 0.001;
+        var bloom = easeOutCubic((tSec - 0.1) / 2.9);
+
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, w, h);
+
+        gctx.clearRect(0, 0, w, h);
+
+        var maps = renderTree(bloom, tSec);
+        var vol = maps.vol;
+        var trunk = maps.trunk;
+        var lights = maps.lights;
+
+        var boxH = h * 0.94;
+        var boxW = Math.min(w * 0.92, boxH * 1.04);
+        if (w / h > 1.25) boxW = Math.min(w * 0.86, boxH * 1.18);
+        var left = (w - boxW) * 0.5;
+        var top = (h - boxH) * 0.5;
+
+        var cellW = w < 520 ? 4.4 : 5.4;
+        var cellH = w < 520 ? 6.0 : 7.2;
+        var cols = Math.max(1, Math.floor(boxW / cellW));
+        var rows = Math.max(1, Math.floor(boxH / cellH));
+
+        var fontPx = w < 520 ? 6.2 : 7.6;
+        ctx.save();
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.font = "600 " + fontPx + "px ui-monospace, SFMono-Regular, Menlo, monospace";
+
+        gctx.save();
+        gctx.textAlign = "left";
+        gctx.textBaseline = "middle";
+        gctx.font = ctx.font;
+
+        var scroll = Math.floor(tSec * 2.0);
+
+        for (var r = 0; r < rows; r++) {
+          var my = Math.min(bh - 1, Math.floor(((r + 0.5) / rows) * bh));
+          var ny = my / bh;
+          var py = top + (r + 0.5) * cellH;
+          var rowShift = (r * 2 + scroll) % streamLen;
+
+          for (var c = 0; c < cols; c++) {
+            var mx = Math.min(bw - 1, Math.floor(((c + 0.5) / cols) * bw));
+            var idx = (my * bw + mx) * 4;
+            var v = vol[idx] / 255;
+            var tv = trunk[idx] / 255;
+            var lr = lights[idx] / 255;
+            var lg = lights[idx + 1] / 255;
+            var lb = lights[idx + 2] / 255;
+            var lMax = Math.max(lr, Math.max(lg, lb));
+
+            if (v < 0.13 && tv < 0.16 && lMax < 0.18) continue;
+
+            var ch = stream.charAt((c + rowShift) % streamLen);
+            var px = left + c * cellW;
+            var color;
+
+            if (lMax > 0.20) {
+              var hue = pickWarmHue(lr, lg, lb);
+              var light = Math.round(mix(66, 98, lMax));
+              color = "hsla(" + hue + ", 100%, " + light + "%, " + clamp01(0.78 + lMax * 0.22).toFixed(2) + ")";
+              ctx.fillStyle = color;
+              ctx.fillText(ch, px, py);
+              gctx.fillStyle = color;
+              gctx.fillText(ch, px, py);
+            } else if (v >= 0.13) {
+              var verticalLight = mix(1.34, 0.74, Math.pow(ny, 0.88));
+              var vv = Math.pow(clamp01(v * verticalLight), 1.04);
+              var hueTree = Math.round(mix(154, 134, vv));
+              var satTree = Math.round(mix(64, 42, vv));
+              var lightTree = Math.round(mix(18, 76, vv));
+              var alphaTree = (0.64 + vv * 0.36).toFixed(2);
+              color = "hsla(" + hueTree + ", " + satTree + "%, " + lightTree + "%, " + alphaTree + ")";
+              ctx.fillStyle = color;
+              ctx.fillText(ch, px, py);
+            } else {
+              var tLight = Math.round(mix(20, 40, clamp01(tv * mix(1.15, 0.72, ny))));
+              color = "hsla(26, 48%, " + tLight + "%, 0.92)";
+              ctx.fillStyle = color;
+              ctx.fillText(ch, px, py);
+            }
+          }
+        }
+        gctx.restore();
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.filter = "blur(6px)";
+        ctx.globalAlpha = 0.45 * mix(0.45, 1.0, bloom);
+        ctx.drawImage(glowCanvas, 0, 0, w, h);
+        ctx.restore();
+
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
